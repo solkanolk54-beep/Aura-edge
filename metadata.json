@@ -1,0 +1,6 @@
+{
+  "name": "Aura-Edge AI | Real-time Edge & Spatial Intelligence",
+  "description": "High-performance edge intelligence and spatial surveillance platform with Redis Streams, PostGIS, and zero-latency WebSockets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

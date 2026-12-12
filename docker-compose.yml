@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # خدمة إدارة الذاكرة والتدفقات الفورية (فائقة السرعة)
+  redis-edge:
+    image: redis:alpine
+    container_name: aura_redis_edge
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --save "" --appendonly no
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # خدمة التقاط وتحليل البيانات اللحظية (Edge Ingestion & AI Engine)
+  edge-engine:
+    build: .
+    container_name: aura_edge_engine
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - REDIS_HOST=redis-edge
+      - REDIS_PORT=6379
+      - DB_HOST=spatial-db
+    depends_on:
+      - redis-edge
+      - spatial-db
+    ports:
+      - "3000:3000"
+
+  # قاعدة البيانات المكانية للتحليل الجغرافي والبيئي
+  spatial-db:
+    image: postgis/postgis:15-3.3-alpine
+    container_name: aura_spatial_db
+    restart: always
+    environment:
+      - POSTGRES_USER=aura_admin
+      - POSTGRES_PASSWORD=aura_secure_password
+      - POSTGRES_DB=aura_edge_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aura_admin -d aura_edge_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
